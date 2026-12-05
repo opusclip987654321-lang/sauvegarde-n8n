@@ -1,0 +1,186 @@
+{
+  "active": true,
+  "connections": {
+    "Type": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Envoyer photo",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Envoyer texte",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Vérifier": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Type",
+            "type": "main"
+          }
+        ],
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Vérifier",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "id": "Y5pDBS4Cj5caftmd",
+  "name": "OUTIL CLAUDE - Envoi Telegram (sujets du jour)",
+  "nodes": [
+    {
+      "id": "w1",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "claude-sujets-du-jour",
+        "responseMode": "lastNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "c1a7de-sujets-du-jour"
+    },
+    {
+      "id": "w2",
+      "name": "Vérifier",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.headers['x-claude-token'] }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "p0Jmh2ruaQayvN204dW-q8Jj8SIxF0XY"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        220,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2
+    },
+    {
+      "id": "w3",
+      "name": "Type",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $binary.photo ? 'oui' : 'non' }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "oui"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        440,
+        -100
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "telegramApi": {
+          "id": "qFL6NSZOj76vrgu6",
+          "name": "Telegram - Impacteur bot"
+        }
+      },
+      "id": "w4",
+      "name": "Envoyer photo",
+      "parameters": {
+        "additionalFields": {
+          "caption": "={{ $json.body.caption || '' }}",
+          "parse_mode": "HTML"
+        },
+        "binaryData": true,
+        "binaryPropertyName": "photo",
+        "chatId": "6339897621",
+        "operation": "sendPhoto"
+      },
+      "position": [
+        680,
+        -200
+      ],
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "webhookId": "a89efdec-40b4-4d4e-ba21-ba43f02edf08"
+    },
+    {
+      "credentials": {
+        "telegramApi": {
+          "id": "qFL6NSZOj76vrgu6",
+          "name": "Telegram - Impacteur bot"
+        }
+      },
+      "id": "w5",
+      "name": "Envoyer texte",
+      "parameters": {
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        },
+        "chatId": "6339897621",
+        "text": "={{ $json.body.text }}"
+      },
+      "position": [
+        680,
+        0
+      ],
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "webhookId": "6aa96a62-7ed1-4020-9679-5a8ae196f86a"
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
